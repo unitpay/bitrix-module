@@ -365,6 +365,9 @@ class unitpay_paymoduleHandler extends PaySystem\ServiceHandler
     {
         $params = $request->get('params');
 
+        if (!$this->isSignatureCorrect($request->get('method'), $params))
+            return false;
+
         $currency = Option::get('unitpay.paymodule', 'curr_'.SITE_ID);
         $projectId  = Option::get('unitpay.paymodule', 'numb_'.SITE_ID);
         $id = $this->getBusinessValue($payment, 'OrderID');
@@ -378,6 +381,26 @@ class unitpay_paymoduleHandler extends PaySystem\ServiceHandler
         )
             return true;
         return false;
+    }
+
+    private function isSignatureCorrect($method, $params)
+    {
+        $secretKey = Option::get('unitpay.paymodule', 'skey_'.SITE_ID);
+
+        if (strlen($secretKey) == 0 || !is_array($params) || !isset($params['signature']) || !is_string($params['signature']))
+            return false;
+
+        $signature = $params['signature'];
+        unset($params['sign'], $params['signature'], $params[PHP_INT_MAX]);
+        ksort($params);
+        foreach ($params as $key => $value)
+            $params[$key] = is_scalar($value) ? $value : '';
+        $params[] = $secretKey;
+        array_unshift($params, $method);
+
+        $expected = hash('sha256', implode('{up}', $params));
+
+        return function_exists('hash_equals') ? hash_equals($expected, $signature) : $expected === $signature;
     }
 
     private function makeRequest($url, array $arParam){
