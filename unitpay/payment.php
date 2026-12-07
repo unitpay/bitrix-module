@@ -16,16 +16,16 @@ include(GetLangFileName(dirname(__FILE__)."/", "/payment.php"));
 
 ?>
 
-<form action="https://<?=$domain?>/pay/<?=$url?>" method="post" target="_blank" accept-charset="utf-8">
-	<input type="hidden" name="account" value="<?=$id?>">
-    <input type="hidden" name="sum" value="<?=$sum?>">
-    <input type="hidden" name="currency" value="<?=$currency?>">
+<form action="https://<?=htmlspecialcharsbx($domain)?>/pay/<?=htmlspecialcharsbx($url)?>" method="post" target="_blank" accept-charset="utf-8">
+	<input type="hidden" name="account" value="<?=htmlspecialcharsbx($id)?>">
+    <input type="hidden" name="sum" value="<?=htmlspecialcharsbx($sum)?>">
+    <input type="hidden" name="currency" value="<?=htmlspecialcharsbx($currency)?>">
 	<?if(strlen($locale) > 0):?>
-		<input type="hidden" name="locale" value="<?=$locale?>">
+		<input type="hidden" name="locale" value="<?=htmlspecialcharsbx($locale)?>">
 	<?endif?>
-    <input type="hidden" name="desc" value="<?=$desc?>">
+    <input type="hidden" name="desc" value="<?=htmlspecialcharsbx($desc)?>">
     <?if(strlen($typepay) > 0):?>
-    	<input type="hidden" name="paymentType" value="<?=$typepay?>">
+    	<input type="hidden" name="paymentType" value="<?=htmlspecialcharsbx($typepay)?>">
     <?endif?>
 	<?if(strlen($SecretKey) > 0):?>
 		<?if(mb_detect_encoding($desc,"UTF-8, Windows-1251") == "UTF-8"):?>
