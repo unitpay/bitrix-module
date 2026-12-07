@@ -345,7 +345,7 @@ class unitpay_paymoduleHandler extends PaySystem\ServiceHandler
                 }
             }
 
-            \CSaleOrder::Update($params['account'], array("STATUS_ID" => "P", "PAYED" => "Y", "DATE_PAYED" => Date(\CDatabase::DateFormatToPHP(\CLang::GetDateFormat("FULL", LANG)))));
+            \CSaleOrder::Update($order->getId(), array("STATUS_ID" => "P", "PAYED" => "Y", "DATE_PAYED" => Date(\CDatabase::DateFormatToPHP(\CLang::GetDateFormat("FULL", LANG)))));
         }
         else{
         //     $errorMessage = 'Incorrect payment \'sum\', \'currency\', \'projectId\', \'order id\'';
