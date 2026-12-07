@@ -26,6 +26,29 @@
 		}
 	}
 
+	class UnitPaySignature
+	{
+		static function isCorrect($method, $params, $secretKey)
+		{
+			if (strlen($secretKey) == 0 || !is_array($params) || !isset($params['signature']) || !is_string($params['signature'])) {
+				return false;
+			}
+
+			$signature = $params['signature'];
+			unset($params['sign'], $params['signature'], $params[PHP_INT_MAX]);
+			ksort($params);
+			foreach ($params as $key => $value) {
+				$params[$key] = is_scalar($value) ? $value : '';
+			}
+			$params[] = $secretKey;
+			array_unshift($params, $method);
+
+			$expected = hash('sha256', implode('{up}', $params));
+
+			return function_exists('hash_equals') ? hash_equals($expected, $signature) : $expected === $signature;
+		}
+	}
+
 	try {
 
 		list($method, $params) = array($_GET['method'], $_GET['params']);
@@ -41,6 +64,11 @@
 				$currency = "RUB";
 			}
 			$projectId = COption::GetOptionString('unitpay.paymodule', 'numb_'.$arOrder["LID"], '');
+			$secretKey = COption::GetOptionString('unitpay.paymodule', 'skey_'.$arOrder["LID"], '');
+
+			if (!UnitPaySignature::isCorrect($method, $params, $secretKey)) {
+				throw new InvalidArgumentException('Signature validation Error!');
+			}
 
 			if ((double)$params['orderSum'] != (double)$sum ||
 				$params['orderCurrency'] != $currency ||
